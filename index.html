@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SEIJI ARAKAWA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,800;1,600;1,800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0d11;
+    --panel: #15151b;
+    --panel-2: #1d1d25;
+    --text: #f1f1f5;
+    --muted: #8d8d9c;
+    --pink: #ff4f9f;
+    --pink-soft: #ff9ccb;
+    --pink-dark: #b8286c;
+    --line: rgba(255,255,255,.09);
+    --display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+    --body: 'Inter', system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--bg); color: var(--text); font-family: var(--body); line-height: 1.75; overflow-x: hidden; }
+  ::selection { background: var(--pink); color: #000; }
+
+  /* =============== ARKA PLAN KATMANLARI =============== */
+  .layer { position: fixed; z-index: -4; pointer-events: none; background-repeat: no-repeat; background-image: var(--img, none); }
+  /* tüm sayfanın arkasındaki büyük bulanık görsel */
+  .layer.full {
+    inset: -8%; background-size: cover; background-position: center;
+    filter: invert(var(--inv, 0)) grayscale(1) blur(9px) brightness(.7) contrast(1.1);
+    opacity: .3; will-change: transform;
+  }
+  /* hızlı çizgiler (görsel olmasa bile arka plan düz kalmasın) */
+  .speed {
+    position: fixed; inset: -300px; z-index: -3; pointer-events: none;
+    background: repeating-linear-gradient(115deg, transparent 0 70px, rgba(255,79,159,.055) 70px 72px, transparent 72px 160px);
+    animation: lines 6s linear infinite;
+  }
+  @keyframes lines { to { transform: translateX(176.6px); } }
+  .shade {
+    position: fixed; inset: 0; z-index: -2; pointer-events: none;
+    background:
+      radial-gradient(ellipse at 85% 0%, rgba(255,79,159,.22), transparent 52%),
+      radial-gradient(ellipse at 0% 100%, rgba(255,79,159,.14), transparent 48%),
+      linear-gradient(180deg, rgba(13,13,17,.45), rgba(13,13,17,.82));
+  }
+  .grain {
+    position: fixed; inset: 0; z-index: 50; pointer-events: none; opacity: .06;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  }
+  .progress { position: fixed; top: 0; left: 0; height: 3px; width: 0; z-index: 60; background: linear-gradient(90deg, var(--pink-dark), var(--pink), var(--pink-soft)); box-shadow: 0 0 12px var(--pink); }
+
+  /* bölümlerin kendi bulanık görseli */
+  .has-bg { position: relative; isolation: isolate; }
+  .has-bg::before {
+    content: ""; position: absolute; z-index: -1; top: 0; bottom: 0; width: 68%;
+    background: var(--img, none) center / cover no-repeat;
+    filter: invert(var(--inv, 0)) grayscale(1) blur(3px) brightness(.75) contrast(1.1);
+    opacity: .42;
+  }
+  .has-bg.right::before { right: 0; -webkit-mask-image: linear-gradient(to left, #000 15%, transparent); mask-image: linear-gradient(to left, #000 15%, transparent); }
+  .has-bg.left::before  { left: 0;  -webkit-mask-image: linear-gradient(to right, #000 15%, transparent); mask-image: linear-gradient(to right, #000 15%, transparent); }
+
+  .ghost {
+    position: absolute; z-index: -1; pointer-events: none; user-select: none;
+    font-family: var(--display); font-weight: 800; font-style: italic; text-transform: uppercase; line-height: .8;
+    font-size: clamp(8rem, 26vw, 22rem); color: transparent; -webkit-text-stroke: 1px rgba(255,79,159,.14);
+    white-space: nowrap;
+  }
+
+  /* =============== NAV =============== */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 40;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 1rem clamp(1rem, 4vw, 3rem);
+    font-family: var(--display); font-weight: 600; letter-spacing: .18em; font-size: .95rem;
+    background: linear-gradient(180deg, rgba(13,13,17,.92), transparent);
+  }
+  nav .logo { font-weight: 800; font-size: 1.15rem; }
+  nav .logo b { color: var(--pink); }
+  nav ul { display: flex; gap: 1.6rem; list-style: none; }
+  nav a { color: var(--muted); text-decoration: none; transition: color .2s; }
+  nav a:hover { color: var(--pink); }
+  @media (max-width: 720px) { nav ul { display: none; } }
+
+  /* =============== HERO =============== */
+  .hero { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; padding: 7rem clamp(1.2rem, 8vw, 7rem) 5rem; position: relative; }
+  .eyebrow { font-family: var(--display); font-weight: 600; letter-spacing: .35em; font-size: .85rem; color: var(--muted); text-transform: uppercase; display: flex; align-items: center; gap: .8rem; }
+  .eyebrow::before { content: ""; width: 2.4rem; height: 2px; background: var(--pink); }
+  .hero h1 { font-family: var(--display); font-weight: 800; text-transform: uppercase; font-size: clamp(4.2rem, 17vw, 13rem); line-height: .82; letter-spacing: .01em; margin: 1.4rem 0 1.2rem; }
+  .hero h1 .l1 { display: block; animation: slide .9s cubic-bezier(.2,.8,.2,1) both; }
+  .hero h1 .l2 { display: block; color: transparent; -webkit-text-stroke: 2px var(--pink); text-shadow: 0 0 40px rgba(255,79,159,.35); animation: slide .9s .15s cubic-bezier(.2,.8,.2,1) both; transition: color .3s; }
+  .hero h1 .l2:hover { color: var(--pink); }
+  @keyframes slide { from { opacity: 0; transform: translateX(-40px); } to { opacity: 1; transform: none; } }
+  .hero .nick { font-family: var(--display); font-weight: 600; letter-spacing: .5em; text-transform: uppercase; color: var(--pink-soft); font-size: 1.1rem; }
+  .hero .tagline { margin-top: 2.4rem; max-width: 34rem; font-family: var(--display); font-style: italic; font-weight: 600; font-size: clamp(1.5rem, 4vw, 2.4rem); line-height: 1.15; padding-left: 1.2rem; border-left: 3px solid var(--pink); }
+  .hero .tagline em { color: var(--pink); }
+  .scroll-cue { position: absolute; bottom: 1.6rem; left: clamp(1.2rem, 8vw, 7rem); font-family: var(--display); letter-spacing: .4em; font-size: .75rem; color: var(--muted); display: flex; align-items: center; gap: .8rem; }
+  .scroll-cue i { display: block; width: 1px; height: 38px; background: linear-gradient(var(--pink), transparent); animation: drip 1.8s infinite; }
+  @keyframes drip { 0% { transform: scaleY(0); transform-origin: top; } 50% { transform: scaleY(1); transform-origin: top; } 51% { transform-origin: bottom; } 100% { transform: scaleY(0); transform-origin: bottom; } }
+
+  /* =============== STAT ŞERİDİ =============== */
+  .stats {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+    background: linear-gradient(90deg, rgba(255,79,159,.08), rgba(13,13,17,.55) 40%, rgba(13,13,17,.55) 60%, rgba(255,79,159,.08));
+    backdrop-filter: blur(6px);
+  }
+  .stat { text-align: center; padding: 2.2rem 1rem 1.9rem; border-right: 1px solid var(--line); position: relative; overflow: hidden; transition: background .3s; }
+  .stat:last-child { border-right: 0; }
+  .stat:hover { background: rgba(255,79,159,.09); }
+  .stat::after { content: ""; position: absolute; left: 50%; bottom: 0; width: 0; height: 3px; background: var(--pink); transition: width .4s, left .4s; }
+  .stat:hover::after { width: 100%; left: 0; }
+  .stat .n { font-family: var(--display); font-weight: 800; font-size: clamp(2.6rem, 7vw, 4.6rem); line-height: 1; color: #fff; }
+  .stat .n small { font-size: .38em; color: var(--pink); margin-left: .25rem; letter-spacing: .05em; }
+  .stat .t { margin-top: .5rem; font-size: .68rem; letter-spacing: .38em; color: var(--pink); text-transform: uppercase; }
+  @media (max-width: 700px) { .stats { grid-template-columns: repeat(2, 1fr); } .stat:nth-child(2) { border-right: 0; } .stat:nth-child(-n+2) { border-bottom: 1px solid var(--line); } }
+
+  /* =============== TICKER =============== */
+  .ticker { overflow: hidden; white-space: nowrap; background: var(--pink); color: #14070d; transform: rotate(-1.4deg) scale(1.03); margin: 3.5rem 0 1rem; border-top: 3px solid #14070d; border-bottom: 3px solid #14070d; box-shadow: 0 0 40px rgba(255,79,159,.35); }
+  .ticker .track { display: inline-block; padding: .55rem 0; animation: marquee 28s linear infinite; }
+  .ticker span { font-family: var(--display); font-weight: 800; font-style: italic; text-transform: uppercase; letter-spacing: .06em; font-size: 1.5rem; padding: 0 1.4rem; }
+  .ticker span::after { content: "✦"; margin-left: 2.8rem; }
+  @keyframes marquee { to { transform: translateX(-50%); } }
+
+  /* =============== ORTAK =============== */
+  section.block { padding: 6rem clamp(1.2rem, 8vw, 7rem); position: relative; }
+  .sec-no { font-family: var(--display); font-weight: 600; letter-spacing: .3em; font-size: .85rem; color: var(--pink); text-transform: uppercase; }
+  h2 { font-family: var(--display); font-weight: 800; text-transform: uppercase; font-size: clamp(3rem, 9vw, 6rem); line-height: .9; margin: .6rem 0 .8rem; }
+  h2 em { font-style: normal; color: #7c7c8a; }
+  .sub { color: var(--muted); max-width: 36rem; font-size: .98rem; }
+  .reveal { opacity: 0; transform: translateY(30px); transition: opacity .8s, transform .8s cubic-bezier(.2,.8,.2,1); }
+  .reveal.in { opacity: 1; transform: none; }
+
+  /* =============== 01 KARAKTER =============== */
+  .about-wrap { display: grid; grid-template-columns: minmax(280px, .9fr) 1.2fr; gap: clamp(2rem, 6vw, 5rem); margin-top: 3rem; }
+  @media (max-width: 900px) { .about-wrap { grid-template-columns: 1fr; } }
+  .ident { display: grid; align-content: start; }
+  .ident .row { padding: 1.2rem 0 1.1rem; border-bottom: 1px solid var(--line); position: relative; transition: padding .3s; }
+  .ident .row:first-child { border-top: 1px solid var(--line); }
+  .ident .row::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: linear-gradient(90deg, rgba(255,79,159,.18), transparent); transition: width .4s; }
+  .ident .row:hover { padding-left: 1rem; }
+  .ident .row:hover::before { width: 100%; }
+  .ident .k { font-size: .68rem; letter-spacing: .32em; color: var(--pink); text-transform: uppercase; position: relative; }
+  .ident .v { font-family: var(--display); font-weight: 800; font-size: clamp(1.9rem, 4vw, 2.7rem); text-transform: uppercase; line-height: 1.05; position: relative; }
+  .overview .lbl { font-size: .7rem; letter-spacing: .3em; color: var(--muted); text-transform: uppercase; }
+  .overview h3 { font-family: var(--display); font-weight: 800; text-transform: uppercase; font-size: clamp(2.2rem, 5.4vw, 3.6rem); line-height: .95; margin: .8rem 0 1.4rem; }
+  .overview h3 em { font-style: normal; color: var(--pink); }
+  .overview p { color: #cfcfd9; margin-bottom: 1rem; font-size: .96rem; }
+  blockquote.q1 { margin-top: 1.8rem; padding: .3rem 0 .3rem 1.2rem; border-left: 3px solid var(--pink); font-family: var(--display); font-style: italic; font-weight: 600; font-size: 1.6rem; line-height: 1.2; }
+  blockquote.q1 cite { display: block; margin-top: .6rem; font-style: normal; font-family: var(--body); font-size: .68rem; letter-spacing: .25em; color: var(--muted); text-transform: uppercase; }
+
+  /* =============== 02 OYUN TARZI =============== */
+  .radar-wrap { display: grid; grid-template-columns: minmax(280px, 520px) 1fr; gap: clamp(2rem, 6vw, 5rem); align-items: center; margin-top: 3rem; }
+  @media (max-width: 900px) { .radar-wrap { grid-template-columns: 1fr; } }
+  .radar { width: 100%; max-width: 520px; margin: 0 auto; overflow: visible; filter: drop-shadow(0 0 30px rgba(255,79,159,.18)); }
+  .radar text { font-family: var(--display); font-weight: 600; fill: #d6d6e2; letter-spacing: .12em; text-transform: uppercase; font-size: 15px; }
+
+  .rank { list-style: none; display: grid; gap: .2rem; }
+  .rank li { display: grid; grid-template-columns: 2.4rem 1fr; align-items: end; gap: 1rem; padding: .8rem 0; border-bottom: 1px solid var(--line); transition: padding .3s; }
+  .rank li:hover { padding-left: .6rem; }
+  .rank .no { font-size: .7rem; letter-spacing: .2em; color: var(--muted); padding-bottom: .5rem; }
+  .rank .nm { font-family: var(--display); font-weight: 800; font-size: 1.7rem; letter-spacing: .06em; text-transform: uppercase; line-height: 1; }
+  .rank .nm small { margin-left: .7rem; font-family: var(--body); font-weight: 600; font-size: .6rem; letter-spacing: .25em; color: var(--pink); }
+  .rank .bar { height: 4px; background: var(--panel-2); margin-top: .5rem; }
+  .rank .bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--pink-dark), var(--pink)); box-shadow: 0 0 12px var(--pink); transition: width 1.3s cubic-bezier(.2,.8,.2,1); }
+  .rank li:first-child .nm { color: var(--pink); text-shadow: 0 0 22px rgba(255,79,159,.55); }
+
+  .style-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); margin-top: 4rem; }
+  .cell { background: rgba(21,21,27,.88); padding: 1.6rem 1.5rem; transition: background .25s; position: relative; overflow: hidden; }
+  .cell:hover { background: #24141d; }
+  .cell::after { content: ""; position: absolute; left: 0; bottom: 0; height: 3px; width: 0; background: var(--pink); transition: width .4s; }
+  .cell:hover::after { width: 100%; }
+  .cell .k { font-size: .66rem; letter-spacing: .25em; color: var(--muted); text-transform: uppercase; }
+  .cell .v { font-family: var(--display); font-weight: 800; font-size: 2.3rem; line-height: 1.05; text-transform: uppercase; margin-top: .5rem; }
+  .cell .v.pink { color: var(--pink); text-shadow: 0 0 24px rgba(255,79,159,.5); font-style: italic; }
+
+  /* =============== 03 EGO =============== */
+  .orb-wrap { display: flex; flex-direction: column; align-items: center; margin-top: 3.5rem; }
+  .orb { position: relative; width: clamp(220px, 40vw, 300px); aspect-ratio: 1; display: grid; place-items: center; }
+  .orb .ring { position: absolute; border-radius: 50%; inset: 0; }
+  .orb .r0 { inset: -9%; border: 1px solid rgba(255,255,255,.05); }
+  .orb .r1 { border: 1px solid rgba(255,255,255,.14); }
+  .orb .r2 { inset: 7%; border: 1px solid rgba(255,255,255,.6); box-shadow: 0 0 40px rgba(255,79,159,.12), inset 0 0 40px rgba(255,79,159,.07); }
+  .orb .r3 { inset: 14%; border: 1px dashed rgba(255,255,255,.3); animation: spin 40s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .orb .core { text-align: center; }
+  .orb .q { display: block; font-family: var(--display); font-weight: 800; font-size: 6rem; line-height: .9; animation: flicker 4s infinite; }
+  @keyframes flicker { 0%, 92%, 100% { opacity: 1; text-shadow: 0 0 30px rgba(255,79,159,.6); } 94% { opacity: .35; text-shadow: none; } 96% { opacity: .9; } }
+  .orb .rank-t { display: block; margin-top: .6rem; font-size: .68rem; letter-spacing: .35em; color: var(--muted); }
+  .orb-label { margin-top: 2.4rem; font-size: .7rem; letter-spacing: .4em; color: var(--muted); text-transform: uppercase; }
+  .ego-quote { margin-top: 1.4rem; font-family: var(--display); font-style: italic; font-weight: 600; font-size: 1.35rem; color: var(--pink-soft); letter-spacing: .04em; }
+
+  /* =============== 04 HİKAYE =============== */
+  .locked { display: grid; grid-template-columns: auto 1fr; gap: clamp(1.5rem, 5vw, 4rem); align-items: center; margin-top: 3rem; padding-bottom: 3rem; border-bottom: 1px solid var(--line); }
+  @media (max-width: 700px) { .locked { grid-template-columns: 1fr; } }
+  .stamp { width: 170px; height: 170px; display: grid; place-items: center; text-align: center; border: 2px dashed rgba(255,255,255,.35); transform: rotate(-7deg); font-family: var(--display); font-weight: 800; font-size: 1.6rem; letter-spacing: .2em; line-height: 1.15; color: #b9b9c6; transition: transform .4s, border-color .3s, color .3s; }
+  .stamp:hover { transform: rotate(0) scale(1.05); border-color: var(--pink); color: var(--pink); }
+  .locked .lbl { font-size: .7rem; letter-spacing: .3em; color: var(--muted); text-transform: uppercase; }
+  .locked h3 { font-family: var(--display); font-weight: 800; font-size: clamp(2.4rem, 6vw, 3.6rem); text-transform: uppercase; line-height: 1; margin: .5rem 0 .8rem; }
+  .locked p { color: #a9a9b6; max-width: 40rem; font-size: .95rem; }
+  .locked .await { display: block; margin-top: 1.2rem; font-size: .66rem; letter-spacing: .3em; color: var(--muted); text-transform: uppercase; }
+  .why { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.4rem; margin-top: 3rem; }
+  .why .box { background: rgba(21,21,27,.86); border: 1px solid var(--line); border-top: 3px solid var(--pink); padding: 1.5rem 1.6rem; backdrop-filter: blur(4px); }
+  .why .box .k { font-size: .68rem; letter-spacing: .28em; color: var(--pink); text-transform: uppercase; }
+  .why .box p { margin-top: .6rem; color: #d6d6df; font-size: 1rem; }
+  .bubble-row { display: flex; justify-content: flex-end; margin-top: 3.5rem; }
+  .bubble { position: relative; background: #fff; color: #0c0c0f; padding: 1.1rem 2.2rem; border: 4px solid #0c0c0f; border-radius: 50% / 60%; font-family: var(--display); font-weight: 800; text-transform: uppercase; font-size: clamp(1.8rem, 5vw, 3rem); line-height: 1; text-align: center; transform: rotate(-3deg); box-shadow: 8px 8px 0 var(--pink); transition: transform .3s; }
+  .bubble:hover { transform: rotate(2deg) scale(1.05); }
+  .bubble::after { content: ""; position: absolute; left: 14%; bottom: -26px; width: 34px; height: 34px; background: #fff; border-right: 4px solid #0c0c0f; border-bottom: 4px solid #0c0c0f; transform: skewX(30deg) rotate(30deg); }
+
+  /* =============== FİNAL =============== */
+  .outro { padding: 7rem 1.2rem 5rem; text-align: center; }
+  .outro .big { font-family: var(--display); font-weight: 800; font-style: italic; text-transform: uppercase; font-size: clamp(3rem, 12vw, 9.5rem); line-height: .88; color: transparent; -webkit-text-stroke: 2px var(--pink); transition: color .4s, text-shadow .4s; }
+  .outro .big:hover { color: var(--pink); text-shadow: 0 0 60px rgba(255,79,159,.6); }
+  footer { text-align: center; padding: 2rem 1rem 3rem; font-size: .66rem; letter-spacing: .3em; color: #5d5d69; text-transform: uppercase; border-top: 1px solid var(--line); }
+  footer b { color: var(--pink); font-weight: 600; }
+
+  /* =============== MÜZİK =============== */
+  .music {
+    position: fixed; right: 1.1rem; bottom: 1.1rem; z-index: 55;
+    display: flex; align-items: center; gap: .8rem;
+    padding: .6rem 1.1rem .6rem .8rem; cursor: pointer;
+    background: rgba(13,13,17,.78); backdrop-filter: blur(8px);
+    border: 1px solid rgba(255,79,159,.45); border-radius: 999px;
+    color: var(--text); font-family: var(--body); text-align: left;
+    box-shadow: 0 0 26px rgba(255,79,159,.18);
+    transition: border-color .3s, box-shadow .3s, transform .3s;
+  }
+  .music { text-decoration: none; }
+  .music:hover { transform: translateY(-2px); border-color: var(--pink); box-shadow: 0 0 34px rgba(255,79,159,.4); }
+  .music .eq { display: flex; align-items: flex-end; gap: 3px; height: 22px; width: 24px; }
+  .music .eq i { display: block; flex: 1; height: 25%; background: var(--pink); border-radius: 2px; }
+  .music.on .eq i { animation: eq 1s ease-in-out infinite; }
+  .music.on .eq i:nth-child(2) { animation-delay: -.3s; }
+  .music.on .eq i:nth-child(3) { animation-delay: -.6s; }
+  .music.on .eq i:nth-child(4) { animation-delay: -.15s; }
+  @keyframes eq { 0%, 100% { height: 25%; } 50% { height: 100%; } }
+  .music .mtxt { display: grid; line-height: 1.25; }
+  .music .mtxt b { font-family: var(--display); font-weight: 800; font-size: 1.05rem; letter-spacing: .08em; text-transform: uppercase; }
+  .music .mtxt small { font-size: .58rem; letter-spacing: .22em; color: var(--muted); text-transform: uppercase; }
+  .music.on .mtxt small { color: var(--pink-soft); }
+  #ytwrap { position: fixed; left: 0; top: 0; width: 200px; height: 200px; opacity: 0; pointer-events: none; z-index: -10; }
+  @media (max-width: 560px) { .music .mtxt small { display: none; } .music { padding: .55rem .9rem .55rem .7rem; } }
+
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } .reveal { opacity: 1; transform: none; } }
+</style>
+</head>
+<body>
+
+<!-- arka plan katmanları: görseller images/ klasöründen otomatik yüklenir -->
+<div class="layer full" data-bg="chigiri-1,panel-1" id="bg"></div>
+<div class="speed"></div>
+<div class="shade"></div>
+<div class="grain"></div>
+<div class="progress" id="progress"></div>
+
+<nav>
+  <div class="logo">SEIJI<b>.</b>ARAKAWA</div>
+  <ul>
+    <li><a href="#karakter">KARAKTER</a></li>
+    <li><a href="#oyun">OYUN TARZI</a></li>
+    <li><a href="#ego">EGO</a></li>
+    <li><a href="#hikaye">HİKAYE</a></li>
+  </ul>
+</nav>
+
+<!-- ============ HERO ============ -->
+<header class="hero has-bg right" data-bg="chigiri-2,panel-2">
+  <div class="eyebrow">Karakter Profili</div>
+  <h1><span class="l1">Seiji</span><span class="l2">Arakawa</span></h1>
+  <div class="nick">“ Princess ”</div>
+  <div class="tagline">“Her zaman bir adım <em>önündeyim...</em>”</div>
+  <div class="scroll-cue"><i></i> KAYDIR</div>
+</header>
+
+<!-- ============ STAT ŞERİDİ ============ -->
+<div class="stats reveal">
+  <div class="stat"><div class="n"><span data-count="17">17</span></div><div class="t">Yaş</div></div>
+  <div class="stat"><div class="n"><span data-count="177">177</span><small>cm</small></div><div class="t">Boy</div></div>
+  <div class="stat"><div class="n"><span data-count="67">67</span><small>kg</small></div><div class="t">Kilo</div></div>
+  <div class="stat"><div class="n">12.08</div><div class="t">Doğum Günü</div></div>
+</div>
+
+<!-- ============ TICKER ============ -->
+<div class="ticker" aria-hidden="true">
+  <div class="track">
+    <span>Önden koşmaya başlasan iyi edersin...</span><span>Hız benim imzam</span>
+    <span>Önden koşmaya başlasan iyi edersin...</span><span>Hız benim imzam</span>
+    <span>Önden koşmaya başlasan iyi edersin...</span><span>Hız benim imzam</span>
+    <span>Önden koşmaya başlasan iyi edersin...</span><span>Hız benim imzam</span>
+  </div>
+</div>
+
+<!-- ============ 01 KARAKTER ============ -->
+<section class="block has-bg right" id="karakter" data-bg="chigiri-1,panel-1">
+  <div class="ghost" style="top:2rem; left:-2rem;">Princess</div>
+  <div class="reveal">
+    <div class="sec-no">01 / Karakter</div>
+    <h2>Seiji <em>Arakawa</em></h2>
+    <p class="sub">Bir oyuncunun sahadaki varlığı, yalnızca fiziksel yeteneklerinden ibaret değildir.</p>
+  </div>
+
+  <div class="about-wrap">
+    <div class="ident reveal">
+      <div class="row"><div class="k">Takma Adı</div><div class="v">Princess</div></div>
+      <div class="row"><div class="k">Cinsiyet</div><div class="v">Erkek (¿)</div></div>
+      <div class="row"><div class="k">Ülke / Milliyet</div><div class="v">Japonya / Osaka</div></div>
+      <div class="row"><div class="k">Görünüm</div><div class="v">Chigiri Hyōma</div></div>
+    </div>
+
+    <div class="overview reveal">
+      <div class="lbl">Kişilik</div>
+      <h3>Dışarıdan soğuk.<br><em>Sahada</em> başka biri.</h3>
+      <p>Seiji Arakawa dışarıdan soğuk ve mesafeli görünse de aslında kendine güvenen, gururlu ve rekabetçi bir karakterdir. Görünüşüne ve yeteneklerine önem verir, kolay kolay kimsenin kendisini küçümsemesine izin vermez.</p>
+      <p>Sahada ise tamamen farklı birine dönüşür: özgürlüğüne düşkün, cesur ve hırslıdır. Hızını en büyük silahı olarak görür ve rakiplerini geride bırakmaktan büyük keyif alır. Ancak gururu bazen inatçılığa dönüşebilir; yenilgiyi kabullenmekte zorlanır ve kendini kanıtlamak için her zaman daha fazlasını ister.</p>
+      <blockquote class="q1">“Beni yakalayabileceğini sanıyorsun... Thaa!”<cite>— Seiji Arakawa</cite></blockquote>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 02 OYUN TARZI ============ -->
+<section class="block has-bg left" id="oyun" data-bg="chigiri-2,panel-2">
+  <div class="ghost" style="bottom:-1rem; right:-2rem;">Speed</div>
+  <div class="reveal">
+    <div class="sec-no">02 / Playstyle</div>
+    <h2>Oyun <em>Tarzı</em></h2>
+    <p class="sub">Hız, özgürlük ve bitmek bilmeyen bir rekabet hırsı.</p>
+  </div>
+
+  <div class="radar-wrap">
+    <svg class="radar reveal" id="radar" viewBox="-70 0 540 410" role="img" aria-label="Seiji Arakawa yetenek grafiği"></svg>
+    <ol class="rank reveal" id="rank"></ol>
+  </div>
+
+  <div class="style-grid reveal">
+    <div class="cell"><div class="k">Mevki</div><div class="v">Sol Kanat</div></div>
+    <div class="cell"><div class="k">Baskın Ayak</div><div class="v">Sağ</div></div>
+    <div class="cell"><div class="k">İdolü</div><div class="v">Gareth Frank Bale</div></div>
+    <div class="cell"><div class="k">Plot / Weapon</div><div class="v pink">Red Panther</div></div>
+  </div>
+</section>
+
+<!-- ============ 03 EGO ============ -->
+<section class="block" id="ego">
+  <div class="reveal">
+    <div class="sec-no">03 / Ego Profile</div>
+    <h2>The <em>Ego</em></h2>
+    <p class="sub">Seiji'nin egosu, hızından doğar; rekabetle keskinleşir.</p>
+  </div>
+  <div class="orb-wrap reveal">
+    <div class="orb">
+      <div class="ring r0"></div><div class="ring r1"></div><div class="ring r2"></div><div class="ring r3"></div>
+      <div class="core"><span class="q">?</span><span class="rank-t">UNKNOWN</span></div>
+    </div>
+    <div class="orb-label">Player Ego Index</div>
+    <div class="ego-quote">“Gene ben kazandım...”</div>
+  </div>
+</section>
+
+<!-- ============ 04 HİKAYE ============ -->
+<section class="block has-bg right" id="hikaye" data-bg="panel-2">
+  <div class="reveal">
+    <div class="sec-no">04 / Personal History</div>
+    <h2>Hikâye</h2>
+  </div>
+
+  <div class="locked reveal">
+    <div class="stamp">FILE<br>LOCKED</div>
+    <div>
+      <div class="lbl">Personal History</div>
+      <h3>Henüz yazılmadı.</h3>
+      <p>Seiji'nin çocukluğu, futbolla tanışması ve geçmişi bu bölüme eklenecek. Önemli olayları belirlediğimizde bu alanı kronolojik bir hikâye akışına dönüştüreceğiz.</p>
+      <span class="await">Awaiting story data</span>
+    </div>
+  </div>
+
+  <div class="why reveal">
+    <div class="box"><div class="k">Futbol Oynama Sebebi</div><p>Çocukluktan beri ilgi odağının futbol olması, futbol oynarken kendini özgür hissetmesi.</p></div>
+    <div class="box"><div class="k">Futbol ve Genel Hedefi</div><p>Futbolda dünyanın en iyi kanadı olmak, insanların kendini adıyla değil hızıyla tanımasını sağlamak.</p></div>
+  </div>
+
+  <div class="bubble-row reveal"><div class="bubble">Bunu başaracağım!</div></div>
+</section>
+
+<div class="outro reveal"><div class="big">Hız<br>benim<br>adım.</div></div>
+
+<footer><b>Seiji Arakawa</b> · Görünüm: Chigiri Hyōma · Hayran yapımı</footer>
+
+<button class="music" id="music" type="button" aria-pressed="false" aria-label="Müziği aç / kapat">
+  <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+  <span class="mtxt"><b lang="en">Chaos ga Kiwamaru</b><small id="mSub">UNISON SQUARE GARDEN · TIKLA, ÇAL</small></span>
+</button>
+<div id="ytwrap" aria-hidden="true"><div id="yt"></div></div>
+
+<script>
+  /* ============ STATLAR (rakamlar sitede görünmez, sadece grafiğin şeklini ve sırayı belirler) ============ */
+  const STATS = [
+    { k: 'Hız',       v: 96 },
+    { k: 'Şut',       v: 84 },
+    { k: 'Dribbling', v: 78 },
+    { k: 'Pas',       v: 66 },
+    { k: 'Algı',      v: 58 },
+    { k: 'Defans',    v: 42 }
+  ];
+
+  /* ============ ARKA PLAN GÖRSELLERİ: images/ klasöründe png, jpg, jpeg veya webp olarak aranır ============ */
+  const EXTS = ['png', 'jpg', 'jpeg', 'webp'];
+  function findImage(names, cb) {
+    const list = [];
+    names.split(',').forEach(n => EXTS.forEach(x => list.push('images/' + n.trim() + '.' + x)));
+    let i = 0;
+    (function next() {
+      if (i >= list.length) return;
+      const url = list[i++];
+      const im = new Image();
+      im.onload = () => cb(url);
+      im.onerror = next;
+      im.src = url;
+    })();
+  }
+  document.querySelectorAll('[data-bg]').forEach(el =>
+    findImage(el.dataset.bg, url => {
+      el.style.setProperty('--img', 'url("' + url + '")');
+      // manga panelleri (beyaz zemin) ters çevrilir, Chigiri görselleri sadece siyah-beyaz yapılır
+      el.style.setProperty('--inv', /panel-/.test(url) ? 1 : 0);
+    })
+  );
+
+  /* ============ ÜST ÇUBUK + PARALAKS ============ */
+  const bar = document.getElementById('progress');
+  const bg = document.getElementById('bg');
+  function onScroll() {
+    const h = document.documentElement;
+    const max = h.scrollHeight - h.clientHeight;
+    bar.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0) + '%';
+    bg.style.transform = 'translateY(' + (h.scrollTop * -0.08) + 'px)';
+  }
+  addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  /* ============ RADAR GRAFİK ============ */
+  const svg = document.getElementById('radar');
+  const NS = 'http://www.w3.org/2000/svg';
+  const N = STATS.length, C = 200, R = 128;
+  const ang = i => -Math.PI / 2 + i * 2 * Math.PI / N;
+  const pt = (i, r) => [C + Math.cos(ang(i)) * r, C + Math.sin(ang(i)) * r];
+  const mk = (tag, attrs, parent) => {
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    (parent || svg).appendChild(e);
+    return e;
+  };
+
+  // halkalar
+  for (let l = 1; l <= 5; l++) {
+    mk('polygon', {
+      points: STATS.map((_, i) => pt(i, R * l / 5).join(',')).join(' '),
+      fill: l === 5 ? 'rgba(255,79,159,.04)' : 'none',
+      stroke: 'rgba(255,255,255,' + (l === 5 ? .28 : .09) + ')',
+      'stroke-width': 1
+    });
+  }
+  // eksenler ve etiketler
+  STATS.forEach((s, i) => {
+    const [x, y] = pt(i, R);
+    mk('line', { x1: C, y1: C, x2: x, y2: y, stroke: 'rgba(255,255,255,.1)', 'stroke-width': 1 });
+    const [lx, ly] = pt(i, R + 34);
+    const c = Math.cos(ang(i));
+    const t = mk('text', {
+      x: lx, y: ly + 4,
+      'text-anchor': c > .3 ? 'start' : c < -.3 ? 'end' : 'middle'
+    });
+    t.textContent = s.k;
+  });
+  // şekil
+  const shape = mk('polygon', { fill: 'rgba(255,79,159,.24)', stroke: '#ff4f9f', 'stroke-width': 2.5, 'stroke-linejoin': 'round' });
+  const dots = STATS.map(() => mk('circle', { r: 4.5, fill: '#fff', stroke: '#ff4f9f', 'stroke-width': 2 }));
+
+  function draw(t) {
+    const pts = STATS.map((s, i) => pt(i, R * (s.v / 100) * t));
+    shape.setAttribute('points', pts.map(p => p.join(',')).join(' '));
+    dots.forEach((d, i) => { d.setAttribute('cx', pts[i][0]); d.setAttribute('cy', pts[i][1]); });
+  }
+  draw(0);
+  let radarDone = false;
+  function playRadar() {
+    if (radarDone) return; radarDone = true;
+    const start = performance.now(), dur = 1400;
+    (function f(now) {
+      const p = Math.min((now - start) / dur, 1);
+      draw(1 - Math.pow(1 - p, 3));
+      if (p < 1) requestAnimationFrame(f);
+    })(start);
+  }
+
+  // sıralı liste (en baskından en zayıfa)
+  const rank = document.getElementById('rank');
+  [...STATS].sort((a, b) => b.v - a.v).forEach((s, i) => {
+    const li = document.createElement('li');
+    li.innerHTML =
+      '<span class="no">0' + (i + 1) + '</span>' +
+      '<div><div class="nm">' + s.k + (i === 0 ? '<small>EN BASKIN</small>' : '') + '</div>' +
+      '<div class="bar"><i data-w="' + s.v + '"></i></div></div>';
+    rank.appendChild(li);
+  });
+
+  /* ============ GÖRÜNCE AÇILSIN, SAYILAR SAYSIN ============ */
+  function countUp(el) {
+    const end = +el.dataset.count, start = performance.now(), dur = 1200;
+    (function f(now) {
+      const p = Math.min((now - start) / dur, 1);
+      el.textContent = Math.round(end * (1 - Math.pow(1 - p, 3)));
+      if (p < 1) requestAnimationFrame(f);
+    })(start);
+  }
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      const el = e.target;
+      el.classList.add('in');
+      el.querySelectorAll('.rank .bar i').forEach(b => b.style.width = b.dataset.w + '%');
+      el.querySelectorAll('[data-count]').forEach(countUp);
+      if (el.id === 'radar') playRadar();
+      io.unobserve(el);
+    });
+  }, { threshold: .2 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+  /* ============ ŞARKI (YouTube'dan çalar) ============ */
+  const YT_ID = 'hbZr47jwL_4';   // şarkıyı değiştirmek için sadece bu ID'yi değiştir
+  const musicBtn = document.getElementById('music');
+  const mSub = document.getElementById('mSub');
+  let ytPlayer = null, ytReady = false, wantPlay = false, userPaused = false, ytFailed = false;
+
+  function setUI(on) {
+    musicBtn.classList.toggle('on', on);
+    musicBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    mSub.textContent = 'UNISON SQUARE GARDEN · ' + (on ? 'ÇALIYOR' : 'KAPALI');
+  }
+  window.onYouTubeIframeAPIReady = function () {
+    ytPlayer = new YT.Player('yt', {
+      width: 200, height: 200, videoId: YT_ID,
+      playerVars: { controls: 0, loop: 1, playlist: YT_ID, playsinline: 1, rel: 0, modestbranding: 1 },
+      events: {
+        onReady() { ytReady = true; ytPlayer.setVolume(45); if (wantPlay) ytPlayer.playVideo(); },
+        onStateChange(e) { if (e.data === 1) setUI(true); else if (e.data === 2) setUI(false); },
+        onError() { toLink(true); }
+      }
+    });
+  };
+  const ytTag = document.createElement('script');
+  ytTag.src = 'https://www.youtube.com/iframe_api';
+  document.head.appendChild(ytTag);
+
+  function playMusic() { wantPlay = true; if (ytReady) ytPlayer.playVideo(); setUI(true); }
+  function pauseMusic() { wantPlay = false; if (ytReady) ytPlayer.pauseVideo(); setUI(false); }
+
+  musicBtn.addEventListener('click', () => {
+    if (ytFailed) { window.open('https://www.youtube.com/watch?v=' + YT_ID, '_blank', 'noopener'); return; }
+    if (wantPlay) { userPaused = true; pauseMusic(); } else { userPaused = false; playMusic(); }
+  });
+  function toLink(force) {
+    if (ytFailed || (!force && ytReady)) return;
+    ytFailed = true; wantPlay = false;
+    const a = document.createElement('a');
+    a.className = 'music'; a.href = 'https://www.youtube.com/watch?v=' + YT_ID;
+    a.target = '_blank'; a.rel = 'noopener';
+    a.innerHTML = musicBtn.innerHTML;
+    musicBtn.replaceWith(a);
+    a.querySelector('small').textContent = "ÇALMADI · YOUTUBE'DA DİNLE";
+  }
+  setTimeout(toLink, 5000);
+  // tarayıcılar otomatik sesi engeller: sayfada ilk tıklama / tuş / dokunuşta şarkı başlar
+  ['pointerdown', 'keydown', 'touchstart'].forEach(ev =>
+    addEventListener(ev, e => {
+      if (e.target.closest && e.target.closest('#music')) return;
+      if (!userPaused && !wantPlay && !ytFailed) playMusic();
+    }, { once: true })
+  );
+</script>
+</body>
+</html>
